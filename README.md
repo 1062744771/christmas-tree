@@ -23,6 +23,16 @@
 https://你的GitHub用户名.github.io/你的仓库名/
 ```
 
+## 专属祝福入口
+
+页面支持通过 `to` 参数指定收件人，例如：
+
+```text
+https://你的GitHub用户名.github.io/你的仓库名/?to=宁夏
+```
+
+仓库中的 `/ningxia/` 是给“宁夏”准备的固定入口，会自动打开对应的专属版本。
+
 ## 运行要求
 
 - 建议使用最新版 Chrome、Edge 或 Safari

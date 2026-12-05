@@ -397,7 +397,7 @@
 
     <div id="title-wrap">
       <div class="merry">Merry Christmas</div>
-      <span class="dedication"><span class="cn">圣诞快乐</span><span class="sep">✦</span>To YOU</span>
+      <span class="dedication"><span class="cn">圣诞快乐</span><span class="sep">✦</span>To <span id="recipient-name">YOU</span></span>
     </div>
 
     <div id="tools" aria-label="页面工具">
@@ -463,6 +463,16 @@
 
       tryNextSource();
     });
+  </script>
+  <script>
+    (() => {
+      const requestedName = new URLSearchParams(window.location.search).get("to");
+      const recipientName = requestedName?.trim().slice(0, 24);
+      if (!recipientName) return;
+
+      document.getElementById("recipient-name").textContent = recipientName;
+      document.title = `圣诞快乐 ✦ To ${recipientName}`;
+    })();
   </script>
   <script>
     (async () => {
