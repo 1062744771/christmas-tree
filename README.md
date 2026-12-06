@@ -31,7 +31,10 @@ https://你的GitHub用户名.github.io/你的仓库名/
 https://你的GitHub用户名.github.io/你的仓库名/?to=宁夏
 ```
 
-仓库中的 `/ningxia/` 是给“宁夏”准备的固定入口，会自动打开对应的专属版本。
+仓库中准备了这些固定入口，都会自动打开对应的专属版本：
+
+- `/ningxia/`：To 宁夏
+- `/lvjiaxin/`：To 吕嘉鑫❤
 
 ## 运行要求
 
