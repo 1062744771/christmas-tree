@@ -114,6 +114,17 @@
       animation: auroraDriftB 24s ease-in-out infinite alternate;
     }
 
+    #aurora-field {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.9;
+    }
+
     @keyframes auroraDriftA {
       0% { transform: translate3d(-3%, -1%, 0) rotate(-4deg) scale(1.02); }
       50% { transform: translate3d(2%, 2%, 0) rotate(2deg) scale(1.1); }
@@ -502,6 +513,7 @@
     <div class="sky-glow"></div>
     <div class="aurora aurora-a"></div>
     <div class="aurora aurora-b"></div>
+    <canvas id="aurora-field" aria-hidden="true"></canvas>
     <canvas id="scene"></canvas>
     <canvas id="snowfall" aria-hidden="true"></canvas>
 
@@ -598,6 +610,151 @@
 
       tryNextSource();
     });
+  </script>
+  <script>
+    (() => {
+      "use strict";
+
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("aurora-field");
+      const context = canvas.getContext("2d", { alpha: true });
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const isCompact = window.matchMedia("(max-width: 720px)").matches;
+      const curtains = [
+        { x: 0.16, width: 0.44, top: 0.045, height: 0.39, drift: 0.025, speed: 0.155, wave: 0.026, tilt: 0.024, alpha: 0.72, phase: 0.4, seed: 17 },
+        { x: 0.42, width: 0.47, top: 0.015, height: 0.45, drift: 0.032, speed: 0.118, wave: 0.034, tilt: -0.018, alpha: 0.58, phase: 2.1, seed: 39 },
+        { x: 0.68, width: 0.42, top: 0.075, height: 0.34, drift: 0.022, speed: 0.184, wave: 0.024, tilt: 0.032, alpha: 0.48, phase: 4.2, seed: 73 },
+        { x: 0.79, width: 0.36, top: 0.055, height: 0.31, drift: 0.018, speed: 0.137, wave: 0.029, tilt: -0.026, alpha: 0.31, phase: 5.4, seed: 101 }
+      ];
+      const sliceCount = isCompact ? 42 : 76;
+      let width = 1;
+      let height = 1;
+      let lastFrame = 0;
+
+      function makeCurtainTexture(seed, tint) {
+        const texture = document.createElement("canvas");
+        texture.width = 512;
+        texture.height = 640;
+        const textureContext = texture.getContext("2d");
+        let state = seed >>> 0;
+        const random = () => {
+          state += 0x6d2b79f5;
+          let value = state;
+          value = Math.imul(value ^ value >>> 15, value | 1);
+          value ^= value + Math.imul(value ^ value >>> 7, value | 61);
+          return ((value ^ value >>> 14) >>> 0) / 4294967296;
+        };
+
+        const veil = textureContext.createLinearGradient(0, 0, 0, texture.height);
+        veil.addColorStop(0, "rgba(55, 129, 255, 0)");
+        veil.addColorStop(0.1, `rgba(${tint[0]}, ${tint[1]}, 255, 0.08)`);
+        veil.addColorStop(0.32, `rgba(${tint[0]}, ${tint[1]}, ${tint[2]}, 0.38)`);
+        veil.addColorStop(0.57, `rgba(${Math.min(255, tint[0] + 28)}, ${tint[1]}, ${tint[2]}, 0.25)`);
+        veil.addColorStop(0.82, `rgba(116, 101, 255, 0.09)`);
+        veil.addColorStop(1, "rgba(88, 72, 220, 0)");
+        textureContext.fillStyle = veil;
+        textureContext.fillRect(0, 0, texture.width, texture.height);
+
+        // 明亮的纵向光丝让极光像真实帘幕，而不是一块均匀的彩色雾。
+        for (let ray = 0; ray < (isCompact ? 54 : 92); ray++) {
+          const x = random() * texture.width;
+          const rayWidth = 0.7 + random() * 5.2;
+          const strength = 0.05 + random() * 0.34;
+          const rayGradient = textureContext.createLinearGradient(0, 0, 0, texture.height);
+          rayGradient.addColorStop(0, "rgba(255,255,255,0)");
+          rayGradient.addColorStop(0.24 + random() * 0.13, `rgba(235,255,250,${strength * 0.5})`);
+          rayGradient.addColorStop(0.42 + random() * 0.1, `rgba(${tint[0]}, ${tint[1]}, ${tint[2]}, ${strength})`);
+          rayGradient.addColorStop(0.72, "rgba(95,144,255,0.025)");
+          rayGradient.addColorStop(1, "rgba(70,91,218,0)");
+          textureContext.fillStyle = rayGradient;
+          textureContext.fillRect(x, 0, rayWidth, texture.height);
+        }
+
+        // 左右羽化，避免帘幕边缘出现生硬矩形。
+        textureContext.globalCompositeOperation = "destination-in";
+        const feather = textureContext.createLinearGradient(0, 0, texture.width, 0);
+        feather.addColorStop(0, "rgba(0,0,0,0)");
+        feather.addColorStop(0.1, "rgba(0,0,0,0.9)");
+        feather.addColorStop(0.5, "#000");
+        feather.addColorStop(0.9, "rgba(0,0,0,0.9)");
+        feather.addColorStop(1, "rgba(0,0,0,0)");
+        textureContext.fillStyle = feather;
+        textureContext.fillRect(0, 0, texture.width, texture.height);
+        return texture;
+      }
+
+      const textures = [
+        makeCurtainTexture(7, [65, 255, 196]),
+        makeCurtainTexture(23, [64, 207, 255]),
+        makeCurtainTexture(47, [78, 255, 222]),
+        makeCurtainTexture(71, [172, 126, 255])
+      ];
+
+      function resizeAurora() {
+        const rect = stage.getBoundingClientRect();
+        width = Math.max(1, rect.width);
+        height = Math.max(1, rect.height);
+        const resolution = Math.min(window.devicePixelRatio || 1, isCompact ? 1 : 1.25);
+        canvas.width = Math.round(width * resolution);
+        canvas.height = Math.round(height * resolution);
+        context.setTransform(resolution, 0, 0, resolution, 0, 0);
+      }
+
+      function drawCurtain(curtain, texture, t) {
+        const edgeDrift = Math.sin(t * curtain.speed + curtain.phase) * curtain.drift;
+        const left = width * (curtain.x - curtain.width * 0.5 + edgeDrift);
+        const curtainWidth = width * curtain.width;
+        const sourceSlice = texture.width / sliceCount;
+        const breathing = 0.93 + Math.sin(t * curtain.speed * 0.74 + curtain.phase) * 0.07;
+        context.globalAlpha = curtain.alpha * breathing;
+
+        for (let slice = 0; slice < sliceCount; slice++) {
+          const progress = slice / (sliceCount - 1);
+          const x = left + progress * curtainWidth;
+          const wave =
+            Math.sin(progress * Math.PI * 3.4 + t * curtain.speed * 1.35 + curtain.phase) * curtain.wave +
+            Math.sin(progress * Math.PI * 7.2 - t * curtain.speed * 0.72 + curtain.phase * 1.7) * curtain.wave * 0.34 +
+            (progress - 0.5) * curtain.tilt;
+          const top = height * (curtain.top + wave);
+          const length = height * curtain.height * (
+            0.9 + Math.sin(progress * Math.PI * 2.2 + t * curtain.speed + curtain.phase) * 0.11
+          );
+          const nextX = left + (slice + 1) / (sliceCount - 1) * curtainWidth;
+          context.drawImage(
+            texture,
+            slice * sourceSlice,
+            0,
+            sourceSlice + 1,
+            texture.height,
+            x,
+            top,
+            Math.max(2, nextX - x + 1),
+            length
+          );
+        }
+      }
+
+      function animateAurora(now) {
+        requestAnimationFrame(animateAurora);
+        if (document.hidden) return;
+
+        const frameInterval = isCompact ? 1000 / 30 : 1000 / 45;
+        if (now - lastFrame < frameInterval) return;
+        lastFrame = now;
+
+        context.clearRect(0, 0, width, height);
+        context.globalCompositeOperation = "screen";
+        const t = (reduceMotion ? 7 : now / 1000);
+        curtains.forEach((curtain, index) => drawCurtain(curtain, textures[index], t));
+        context.globalAlpha = 1;
+        context.globalCompositeOperation = "source-over";
+      }
+
+      window.addEventListener("resize", resizeAurora, { passive: true });
+      window.addEventListener("orientationchange", () => setTimeout(resizeAurora, 120));
+      resizeAurora();
+      requestAnimationFrame(animateAurora);
+    })();
   </script>
   <script>
     (() => {
