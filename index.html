@@ -227,6 +227,80 @@
       100% { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
     }
 
+    .blessing-column {
+      position: absolute;
+      z-index: 3;
+      top: 47%;
+      width: clamp(118px, 16.5vw, 258px);
+      margin: 0;
+      color: rgba(215, 239, 249, 0.58);
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-size: clamp(9px, 0.72vw, 13px);
+      font-weight: 400;
+      line-height: 1.95;
+      letter-spacing: 0.18em;
+      text-align: center;
+      text-shadow:
+        0 0 8px rgba(147, 221, 255, 0.2),
+        0 2px 14px rgba(0, 5, 17, 0.9);
+      pointer-events: none;
+      opacity: 0;
+      filter: blur(5px);
+      transform: translateY(calc(-50% + 14px));
+      transition:
+        opacity 1.7s ease,
+        filter 1.9s ease,
+        transform 1.9s cubic-bezier(.2, .75, .22, 1);
+    }
+
+    .blessing-column::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -26px -30px;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(21, 66, 101, 0.2) 0%,
+        rgba(6, 25, 48, 0.08) 48%,
+        transparent 72%
+      );
+      filter: blur(12px);
+    }
+
+    .blessing-column.visible {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(-50%);
+    }
+
+    .blessing-left { left: 3.1%; }
+    .blessing-right { right: 3.1%; }
+
+    .wish-kicker {
+      margin-bottom: 0.7em;
+      color: rgba(248, 220, 148, 0.64);
+      font-family: "Cinzel", serif;
+      font-size: 0.68em;
+      letter-spacing: 0.46em;
+      text-indent: 0.46em;
+    }
+
+    .wish-line {
+      display: block;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .wish-signature {
+      margin-top: 1.15em;
+      color: rgba(255, 232, 176, 0.72);
+      font-family: "Great Vibes", "Segoe Script", cursive;
+      font-size: 1.55em;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+    }
+
     #top-mark {
       position: absolute;
       z-index: 5;
@@ -382,6 +456,44 @@
       #title-wrap { bottom: 4%; }
       .dedication { letter-spacing: 0.12em; }
       #top-mark { letter-spacing: 0.35em; }
+      #tools {
+        top: 2.2%;
+        right: 2.2%;
+        bottom: auto;
+      }
+      .blessing-column {
+        top: 43%;
+        width: 25vw;
+        color: rgba(225, 244, 252, 0.72);
+        font-size: clamp(8px, 2.08vw, 9.5px);
+        line-height: 1.72;
+        letter-spacing: 0.035em;
+        text-shadow:
+          0 0 9px rgba(147, 221, 255, 0.28),
+          0 2px 14px rgba(0, 5, 17, 0.96);
+      }
+      .blessing-column::before {
+        inset: -18px -10px;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(13, 49, 79, 0.36) 0%,
+          rgba(4, 18, 36, 0.16) 52%,
+          transparent 76%
+        );
+      }
+      .blessing-left { left: 1.4%; }
+      .blessing-right { right: 1.4%; }
+      .wish-line {
+        white-space: normal;
+        text-wrap: balance;
+      }
+      .wish-kicker {
+        margin-bottom: 0.4em;
+        font-size: 0.62em;
+        letter-spacing: 0.28em;
+        text-indent: 0.28em;
+      }
+      .wish-signature { margin-top: 0.7em; }
     }
   </style>
 </head>
@@ -392,6 +504,29 @@
     <div class="aurora aurora-b"></div>
     <canvas id="scene"></canvas>
     <canvas id="snowfall" aria-hidden="true"></canvas>
+
+    <aside class="blessing-column blessing-left" aria-label="圣诞祝福">
+      <div class="wish-kicker">A WISH FOR YOU</div>
+      <span class="wish-line">愿你在这个温柔的冬夜</span>
+      <span class="wish-line">被星光与祝福轻轻包围</span>
+      <span class="wish-line">愿每一片落下的雪花</span>
+      <span class="wish-line">都带来平安喜悦与惊喜</span>
+      <span class="wish-line">愿所有心意都有回响</span>
+      <span class="wish-line">所有期待都不被辜负</span>
+      <span class="wish-line wish-signature">Merry Christmas</span>
+    </aside>
+
+    <aside class="blessing-column blessing-right" aria-label="圣诞祝福">
+      <div class="wish-kicker">MAY JOY FIND YOU</div>
+      <span class="wish-line">愿圣诞的灯火照亮归途</span>
+      <span class="wish-line">愿新年的晨光温暖相逢</span>
+      <span class="wish-line">愿有人与你共赏雪落</span>
+      <span class="wish-line">有人懂你心里的愿望</span>
+      <span class="wish-line">愿岁月从容四季安宁</span>
+      <span class="wish-line">所爱之人常伴左右</span>
+      <span class="wish-line">愿所有美好如约而至</span>
+      <span class="wish-line wish-signature">圣诞快乐 · 幸福绵长</span>
+    </aside>
 
     <div id="top-mark">A NIGHT OF WONDER</div>
 
@@ -430,8 +565,8 @@
   <script>
     window.__threeReady = new Promise((resolve) => {
       const sources = [
-        "https://registry.npmmirror.com/three/0.160.0/files/build/three.min.js",
-        "assets/vendor/three.min.js"
+        "assets/vendor/three.min.js",
+        "https://registry.npmmirror.com/three/0.160.0/files/build/three.min.js"
       ];
       let sourceIndex = 0;
 
@@ -519,6 +654,157 @@
       let snowfallWidth = 1;
       let snowfallHeight = 1;
 
+      // 预先绘制精细六角枝晶，播放时只做缩放和旋转，避免逐帧描边拖慢手机。
+      function makeCrystalSprite(variant = 0, resolution = 256) {
+        const sprite = document.createElement("canvas");
+        sprite.width = sprite.height = resolution;
+        const ctx = sprite.getContext("2d");
+        const unit = resolution / 256;
+        ctx.scale(unit, unit);
+        ctx.translate(128, 128);
+
+        let seed = (0x9e3779b9 ^ ((variant + 1) * 0x85ebca6b)) >>> 0;
+        const random = () => {
+          seed += 0x6d2b79f5;
+          let value = seed;
+          value = Math.imul(value ^ value >>> 15, value | 1);
+          value ^= value + Math.imul(value ^ value >>> 7, value | 61);
+          return ((value ^ value >>> 14) >>> 0) / 4294967296;
+        };
+
+        const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 113);
+        halo.addColorStop(0, "rgba(250,254,255,.24)");
+        halo.addColorStop(0.34, "rgba(222,246,255,.1)");
+        halo.addColorStop(0.72, "rgba(158,220,255,.025)");
+        halo.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, 113, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const segments = [];
+        const jewels = [];
+        for (let arm = 0; arm < 6; arm++) {
+          const angle = arm * Math.PI / 3 - Math.PI / 2;
+          const armLength = 91 + random() * 11 + (arm % 3 === 0 ? 3 : 0);
+          const cosine = Math.cos(angle);
+          const sine = Math.sin(angle);
+          const point = (along, across = 0) => ({
+            x: cosine * along - sine * across,
+            y: sine * along + cosine * across
+          });
+
+          const root = point(6, 0);
+          const tip = point(armLength, 0);
+          segments.push({
+            x1: root.x,
+            y1: root.y,
+            x2: tip.x,
+            y2: tip.y,
+            width: 2.05 - armLength * 0.002,
+            glow: 1
+          });
+
+          const branchStops = [0.22, 0.38, 0.54, 0.69, 0.81];
+          branchStops.forEach((stop, branchIndex) => {
+            const stagger = (random() - 0.5) * 0.045;
+            const from = point(armLength * (stop + stagger), 0);
+            const branchLength = (24 - branchIndex * 2.1) * (0.88 + random() * 0.28);
+            for (const side of [-1, 1]) {
+              const sideLength = branchLength * (0.88 + random() * 0.22);
+              const bend = 0.52 + random() * 0.13;
+              const end = point(
+                armLength * (stop + stagger) + sideLength * Math.cos(bend),
+                side * sideLength * Math.sin(bend)
+              );
+              segments.push({
+                x1: from.x,
+                y1: from.y,
+                x2: end.x,
+                y2: end.y,
+                width: 1.14 - branchIndex * 0.07,
+                glow: 0.55
+              });
+
+              // 侧枝末端再分出细小的双叉，形成参考图里的羽毛状晶体边缘。
+              if (branchIndex !== 1) {
+                const twigBase = point(
+                  armLength * (stop + stagger) + sideLength * 0.58 * Math.cos(bend),
+                  side * sideLength * 0.58 * Math.sin(bend)
+                );
+                for (const twigSide of [-0.28, 0.42]) {
+                  const twigAngle = angle + side * bend + side * twigSide;
+                  const twigLength = sideLength * (0.31 + random() * 0.12);
+                  segments.push({
+                    x1: twigBase.x,
+                    y1: twigBase.y,
+                    x2: twigBase.x + Math.cos(twigAngle) * twigLength,
+                    y2: twigBase.y + Math.sin(twigAngle) * twigLength,
+                    width: 0.66,
+                    glow: 0.3
+                  });
+                }
+              }
+            }
+          });
+
+          const tipLeft = point(armLength - 9, 4.3);
+          const tipRight = point(armLength - 9, -4.3);
+          segments.push(
+            { x1: tip.x, y1: tip.y, x2: tipRight.x, y2: tipRight.y, width: 0.72, glow: 0.4 },
+            { x1: tip.x, y1: tip.y, x2: tipLeft.x, y2: tipLeft.y, width: 0.72, glow: 0.4 }
+          );
+          jewels.push(tip, point(armLength * 0.16, 0));
+        }
+
+        // 柔光层与锐利晶线叠画，让雪花在深色夜空中既清晰又有冰晶反光。
+        ctx.strokeStyle = "rgba(194,239,255,.28)";
+        ctx.shadowColor = "rgba(159,229,255,.8)";
+        ctx.shadowBlur = 5;
+        segments.forEach((line) => {
+          ctx.lineWidth = line.width * 2.15;
+          ctx.beginPath();
+          ctx.moveTo(line.x1, line.y1);
+          ctx.lineTo(line.x2, line.y2);
+          ctx.stroke();
+        });
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(247,253,255,.94)";
+        segments.forEach((line) => {
+          ctx.lineWidth = line.width;
+          ctx.beginPath();
+          ctx.moveTo(line.x1, line.y1);
+          ctx.lineTo(line.x2, line.y2);
+          ctx.stroke();
+        });
+
+        for (let i = 0; i < 6; i++) {
+          const angle = i * Math.PI / 3;
+          const x = Math.cos(angle) * 8.5;
+          const y = Math.sin(angle) * 8.5;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(Math.cos(angle + Math.PI / 3) * 8.5, Math.sin(angle + Math.PI / 3) * 8.5);
+          ctx.strokeStyle = "rgba(239,252,255,.86)";
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(255,255,255,.96)";
+        jewels.forEach((jewel) => {
+          ctx.beginPath();
+          ctx.arc(jewel.x, jewel.y, 1.65, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        return sprite;
+      }
+
+      const crystalSprites = Array.from({ length: 4 }, (_, index) => makeCrystalSprite(index));
+
       function buildSnowfall() {
         const rect = stage.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -530,9 +816,9 @@
         snowfallContext.clearRect(0, 0, snowfallWidth, snowfallHeight);
 
         const count = Math.round(clamp(
-          snowfallWidth * snowfallHeight / 3600,
-          120,
-          230
+          snowfallWidth * snowfallHeight / 4550,
+          95,
+          185
         ));
         snowfallFlakes.length = 0;
         for (let i = 0; i < count; i++) {
@@ -540,14 +826,15 @@
           snowfallFlakes.push({
             x: Math.random() * snowfallWidth,
             y: Math.random() * snowfallHeight,
-            radius: lerp(0.65, 2.45, depth * depth),
-            speed: lerp(17, 48, depth),
+            radius: lerp(0.9, 4.7, depth * depth),
+            speed: lerp(16, 45, depth),
             drift: lerp(4, 14, depth),
             wave: lerp(0.4, 1.1, Math.random()),
             phase: Math.random() * Math.PI * 2,
             rotation: Math.random() * Math.PI,
             spin: (Math.random() - 0.5) * 0.7,
-            alpha: lerp(0.34, 0.86, depth)
+            alpha: lerp(0.42, 0.9, depth),
+            sprite: Math.floor(Math.random() * crystalSprites.length)
           });
         }
       }
@@ -557,7 +844,6 @@
         snowfallContext.clearRect(0, 0, snowfallWidth, snowfallHeight);
         if (reveal <= 0) return;
 
-        snowfallContext.lineCap = "round";
         snowfallFlakes.forEach((flake) => {
           flake.y += flake.speed * dt;
           flake.x += (
@@ -575,24 +861,14 @@
           snowfallContext.translate(flake.x, flake.y);
           snowfallContext.rotate(flake.rotation);
           snowfallContext.globalAlpha = flake.alpha * reveal;
-          snowfallContext.fillStyle = flake.radius > 1.55 ? "#f8fdff" : "#dff6ff";
-          snowfallContext.beginPath();
-          snowfallContext.arc(0, 0, flake.radius, 0, Math.PI * 2);
-          snowfallContext.fill();
-
-          if (flake.radius > 1.5) {
-            snowfallContext.globalAlpha *= 0.38;
-            snowfallContext.strokeStyle = "#ffffff";
-            snowfallContext.lineWidth = Math.max(0.42, flake.radius * 0.2);
-            const arm = flake.radius * 2.25;
-            for (let i = 0; i < 3; i++) {
-              snowfallContext.rotate(Math.PI / 3);
-              snowfallContext.beginPath();
-              snowfallContext.moveTo(-arm, 0);
-              snowfallContext.lineTo(arm, 0);
-              snowfallContext.stroke();
-            }
-          }
+          const size = flake.radius * 2.25;
+          snowfallContext.drawImage(
+            crystalSprites[flake.sprite],
+            -size * 0.5,
+            -size * 0.5,
+            size,
+            size
+          );
           snowfallContext.restore();
         });
       }
@@ -614,6 +890,8 @@
         turns: 6.18
       };
       const treeTop = TREE.baseY + TREE.height;
+      const treeRig = new THREE.Group();
+      world.add(treeRig);
 
       function radialTexture(stops) {
         const c = document.createElement("canvas");
@@ -1269,11 +1547,11 @@
         sizeAttenuation: true
       });
       const treeParticles = new THREE.Points(treeParticleGeo, treeParticleMaterial);
-      world.add(treeParticles);
+      treeRig.add(treeParticles);
 
       // 自然下垂的枝梢、暗部体积和立体针叶共同组成树冠，避免规则锥面和塑料感。
       const foliageGroup = new THREE.Group();
-      world.add(foliageGroup);
+      treeRig.add(foliageGroup);
       const foliageTiers = [];
       const foliageTierCount = 15;
       const tierColors = [0x57966f, 0x47845f, 0x63a07a, 0x3d7857];
@@ -1434,7 +1712,7 @@
       needles.instanceMatrix.needsUpdate = true;
       needles.instanceColor.needsUpdate = true;
       needles.visible = false;
-      world.add(needles);
+      treeRig.add(needles);
 
       // 枝条间的小灯珠只负责制造细微暖光，不抢挂饰的主次。
       const branchLightCount = 190;
@@ -1477,7 +1755,7 @@
         sizeAttenuation: true
       });
       const branchLights = new THREE.Points(branchLightGeo, branchLightMaterial);
-      world.add(branchLights);
+      treeRig.add(branchLights);
 
       // 生长阶段由下向上穿行的细光尘与柔光核，给枝叶展开增加第二层节奏。
       const growthSparkCount = 260;
@@ -1519,12 +1797,12 @@
         sizeAttenuation: true
       });
       const growthSparks = new THREE.Points(growthSparkGeo, growthSparkMaterial);
-      world.add(growthSparks);
+      treeRig.add(growthSparks);
 
       const growthAura = makeGlow(1.25, 0xa9ffd5, glowTexture, 0);
-      world.add(growthAura);
+      treeRig.add(growthAura);
       const growthWaveLight = new THREE.PointLight(0x9dffd0, 0, 4.8, 2);
-      world.add(growthWaveLight);
+      treeRig.add(growthWaveLight);
 
       const trunk = new THREE.Mesh(
         new THREE.CylinderGeometry(0.2, 0.28, 0.7, 24),
@@ -1537,7 +1815,7 @@
         })
       );
       trunk.position.y = TREE.baseY - 0.22;
-      world.add(trunk);
+      treeRig.add(trunk);
 
       // ---------- 白色霓虹螺旋灯带 ----------
       const helixPoints = 1800;
@@ -1558,7 +1836,7 @@
         blending: THREE.AdditiveBlending,
         depthWrite: false
       }));
-      world.add(helixLine);
+      treeRig.add(helixLine);
       const helixPointsMesh = new THREE.Points(helixGeo, new THREE.PointsMaterial({
         map: glowTexture,
         color: 0xffffff,
@@ -1568,7 +1846,7 @@
         blending: THREE.AdditiveBlending,
         depthWrite: false
       }));
-      world.add(helixPointsMesh);
+      treeRig.add(helixPointsMesh);
 
       // ---------- 树顶星芒 ----------
       const topper = new THREE.Group();
@@ -1607,10 +1885,10 @@
       topper.add(topperCross);
       topper.scale.setScalar(0.001);
       topper.visible = false;
-      world.add(topper);
+      treeRig.add(topper);
       const topperLight = new THREE.PointLight(0xffdf93, 0, 9, 2);
       topperLight.position.copy(topper.position);
-      world.add(topperLight);
+      treeRig.add(topperLight);
 
       // ---------- 挂饰 ----------
       const decorations = [];
@@ -1683,7 +1961,7 @@
       function registerDecoration(object, time, baseScale = 1, extra = {}) {
         object.scale.setScalar(0.001);
         object.visible = false;
-        world.add(object);
+        treeRig.add(object);
         decorations.push({
           object,
           time: time + 1.48,
@@ -1957,48 +2235,7 @@
 
       // ---------- 落雪 ----------
       function makeSnowflakeTexture() {
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = 128;
-        const ctx = canvas.getContext("2d");
-        ctx.translate(64, 64);
-
-        const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 58);
-        halo.addColorStop(0, "rgba(255,255,255,.72)");
-        halo.addColorStop(0.18, "rgba(224,248,255,.38)");
-        halo.addColorStop(0.56, "rgba(148,219,255,.09)");
-        halo.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(0, 0, 58, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = "rgba(245,253,255,.94)";
-        ctx.fillStyle = "rgba(255,255,255,.98)";
-        ctx.lineCap = "round";
-        ctx.lineWidth = 3;
-        for (let i = 0; i < 6; i++) {
-          ctx.save();
-          ctx.rotate(i * Math.PI / 3);
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(0, -43);
-          ctx.stroke();
-          for (const side of [-1, 1]) {
-            ctx.beginPath();
-            ctx.moveTo(0, -23);
-            ctx.lineTo(side * 10, -33);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(0, -34);
-            ctx.lineTo(side * 7, -41);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-        ctx.beginPath();
-        ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-
+        const canvas = makeCrystalSprite(0);
         const texture = new THREE.CanvasTexture(canvas);
         texture.encoding = THREE.sRGBEncoding;
         texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -2046,6 +2283,74 @@
         snowLayers.push({ config, data, geo, material, points });
       });
 
+      // ---------- 远景流星 ----------
+      const meteors = [];
+      const meteorConfigs = [
+        { from: [-11.4, 7.0], to: [-2.8, 2.7], z: -8.4, delay: 1.15, period: 8.6, duration: 1.05, color: 0xe9fbff },
+        { from: [11.2, 7.3], to: [3.4, 2.9], z: -9.1, delay: 4.15, period: 10.4, duration: 1.12, color: 0xffe7b0 },
+        { from: [-9.8, 5.2], to: [-4.1, 1.8], z: -7.3, delay: 6.65, period: 9.2, duration: 0.86, color: 0xccefff },
+        { from: [10.3, 5.5], to: [5.2, 1.45], z: -7.8, delay: 8.4, period: 11.6, duration: 0.92, color: 0xe8fbff },
+        { from: [-10.9, 6.2], to: [0.5, 1.2], z: -9.6, delay: 11.25, period: 13.2, duration: 1.24, color: 0xffedc2 }
+      ];
+
+      meteorConfigs.forEach((config) => {
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(6);
+        const colors = new Float32Array([
+          1, 1, 1,
+          0.25, 0.48, 0.72
+        ]);
+        geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        const material = new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const line = new THREE.Line(geometry, material);
+        line.frustumCulled = false;
+        world.add(line);
+
+        const head = makeGlow(0.22, config.color, glowTexture, 0);
+        head.frustumCulled = false;
+        world.add(head);
+        meteors.push({ config, geometry, material, line, head });
+      });
+
+      function updateMeteors(t) {
+        meteors.forEach((meteor, index) => {
+          const { config } = meteor;
+          const localTime = t - config.delay;
+          const cycle = localTime >= 0 ? localTime % config.period : -1;
+          const visible = cycle >= 0 && cycle <= config.duration;
+          meteor.line.visible = visible;
+          meteor.head.visible = visible;
+          if (!visible) return;
+
+          const p = clamp(cycle / config.duration);
+          const fade = Math.pow(Math.sin(Math.PI * p), 0.7);
+          const tailP = Math.max(0, p - 0.24 - (index % 2) * 0.045);
+          const x = lerp(config.from[0], config.to[0], p);
+          const y = lerp(config.from[1], config.to[1], p);
+          const tailX = lerp(config.from[0], config.to[0], tailP);
+          const tailY = lerp(config.from[1], config.to[1], tailP);
+          const positions = meteor.geometry.attributes.position.array;
+          positions[0] = x;
+          positions[1] = y;
+          positions[2] = config.z;
+          positions[3] = tailX;
+          positions[4] = tailY;
+          positions[5] = config.z - 0.02;
+          meteor.geometry.attributes.position.needsUpdate = true;
+          meteor.material.opacity = fade * (0.58 + (index % 3) * 0.08);
+          meteor.head.position.set(x, y, config.z + 0.02);
+          meteor.head.material.opacity = fade * 0.92;
+          meteor.head.scale.setScalar(0.18 + fade * 0.11);
+        });
+      }
+
       // ---------- 灯光 ----------
       scene.add(new THREE.AmbientLight(0x426d68, 0.48));
       const moonLight = new THREE.DirectionalLight(0x9bc9d9, 0.82);
@@ -2062,6 +2367,7 @@
       const titleWrap = document.getElementById("title-wrap");
       const topMark = document.getElementById("top-mark");
       const tools = document.getElementById("tools");
+      const blessingColumns = document.querySelectorAll(".blessing-column");
       const loader = document.getElementById("loader");
       const startShowButton = document.getElementById("start-show");
       const loaderText = loader.querySelector(".loader-text");
@@ -2169,6 +2475,7 @@
         titleWrap.classList.remove("visible");
         topMark.classList.remove("visible");
         tools.classList.remove("ready");
+        blessingColumns.forEach((column) => column.classList.remove("visible"));
         buildSnowfall();
         requestAnimationFrame(() => {
           topMark.classList.add("visible");
@@ -2176,6 +2483,11 @@
       }
 
       function updateTimeline(t, dt) {
+        // 粒子起飞后整棵树缓慢旋转成形，落成后保留极轻的呼吸式转动。
+        const spinProgress = smooth((t - 1.15) / 4.95);
+        const idleSpin = Math.max(0, t - 6.1) * 0.035;
+        treeRig.rotation.y = spinProgress * Math.PI * 1.82 + idleSpin;
+
         // 底部星持续呼吸。
         const launchPulse = Math.sin(Math.PI * clamp((t - 0.52) / 1.1));
         const rootBreath = 0.92 + Math.sin(t * 2.15) * 0.08 + launchPulse * 0.17;
@@ -2468,7 +2780,11 @@
         dustGeo.attributes.position.needsUpdate = true;
         dustMaterial.opacity = 0.28 + Math.sin(t * 1.4) * 0.07;
         warmLight.intensity = 1.0 + Math.sin(t * 1.3) * 0.2;
+        updateMeteors(t);
 
+        if (t > 6.62) {
+          blessingColumns.forEach((column) => column.classList.add("visible"));
+        }
         if (t > 7.25 && !titleWrap.classList.contains("visible")) {
           titleWrap.classList.add("visible");
         }
